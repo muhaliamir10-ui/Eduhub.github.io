@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHub 6A | Portal Kelas Modern</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        .custom-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+        .sidebar-item { transition: all 0.2s ease; border-radius: 12px; }
+        .sidebar-item.active { background: #6366f1 !important; color: white !important; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+        .hidden-section { display: none !important; }
+        .animate-fade { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <div id="login-page" class="fixed inset-0 z-[100] flex items-center justify-center p-4 gradient-bg">
+        <div class="bg-white w-full max-w-md p-8 rounded-[2.5rem] shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex p-4 bg-indigo-50 rounded-2xl text-indigo-600 mb-4 text-3xl">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight">Portal Kelas 6A</h2>
+                <p class="text-gray-400 text-sm italic">Gunakan walikelas6a untuk mode Guru</p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="Nama Lengkap" class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                <input type="password" id="password" placeholder="Password" class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                <button onclick="handleLogin()" class="w-full py-4 gradient-bg text-white font-bold rounded-2xl shadow-lg hover:opacity-90 active:scale-95 transition">Masuk Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden-section min-h-screen flex flex-col md:flex-row">
+        
+        <aside class="w-full md:w-72 bg-white border-r border-slate-100 p-6 flex flex-col h-screen sticky top-0">
+            <div class="flex items-center gap-3 mb-10 px-2">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white shadow-lg"><i class="fas fa-star"></i></div>
+                <span class="font-bold text-xl tracking-tighter">EduHub<span class="text-indigo-600">6A</span></span>
+            </div>
+            <nav id="sidebar-nav" class="space-y-2 flex-1">
+                <button onclick="showTab('chat-global')" id="btn-chat-global" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 font-medium transition"><i class="fas fa-users w-5"></i> Chat Kelas</button>
+                <button onclick="showTab('tugas')" id="btn-tugas" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 font-medium text-slate-500 hover:bg-slate-50 transition"><i class="fas fa-book w-5"></i> Tugas & PR</button>
+                <button onclick="showTab('chat-privat')" id="btn-chat-privat" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 font-medium text-slate-500 hover:bg-slate-50 transition"><i class="fas fa-paper-plane w-5"></i> Pesan Privat</button>
+                <button onclick="showTab('add-friends')" id="btn-add-friends" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 font-medium text-slate-500 hover:bg-slate-50 transition"><i class="fas fa-user-plus w-5"></i> Cari Teman</button>
+                <button onclick="showTab('chatbot')" id="btn-chatbot" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 font-medium text-slate-500 hover:bg-slate-50 transition"><i class="fas fa-robot w-5"></i> Guru AI</button>
+            </nav>
+            <div class="mt-auto p-4 bg-slate-50 rounded-3xl border border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold" id="user-initial">?</div>
+                    <span id="user-display" class="text-sm font-bold truncate text-slate-700">User</span>
+                </div>
+                <button onclick="location.reload()" class="w-full mt-4 py-2 text-xs font-bold text-red-500 bg-red-50 rounded-xl">Keluar</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 bg-slate-50 h-screen overflow-y-auto p-4 md:p-8">
+            
+            <section id="content-chat-global" class="tab-content h-full flex flex-col">
+                <h2 class="text-2xl font-bold mb-6">Chat Kelas 6A</h2>
+                <div class="flex-1 glass rounded-[2.5rem] shadow-sm flex flex-col overflow-hidden border border-white">
+                    <div id="global-messages" class="flex-1 p-6 overflow-y-auto space-y-4 bg-white/30">
+                        <div class="flex justify-center"><span class="px-4 py-1 bg-indigo-50 text-indigo-400 text-[10px] rounded-full font-bold uppercase tracking-widest">Ruang Obrolan Terbuka</span></div>
+                    </div>
+                    <div class="p-4 bg-white/80 border-t">
+                        <div class="flex gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+                            <input type="text" id="input-global" placeholder="Ketik pesan kelas..." class="flex-1 px-4 py-2 outline-none text-sm bg-transparent">
+                            <button onclick="sendGlobalMsg()" class="w-10 h-10 gradient-bg text-white rounded-xl flex items-center justify-center shadow-lg active:scale-90 transition"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-tugas" class="tab-content hidden-section h-full overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Tugas & PR</h2>
+                    <div id="admin-badge" class="hidden px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-[10px] font-bold border border-amber-200">MODE GURU</div>
+                </div>
+                <div id="teacher-tools" class="hidden mb-8 bg-white p-6 rounded-[2rem] shadow-sm border border-indigo-100 animate-fade">
+                    <h4 class="text-xs font-bold text-indigo-500 mb-3 uppercase tracking-widest">Buat Tugas Baru</h4>
+                    <textarea id="task-desc" class="w-full p-4 bg-slate-50 rounded-2xl text-sm mb-4 outline-none focus:ring-1 focus:ring-indigo-300" placeholder="Contoh: Kerjakan halaman 50..."></textarea>
+                    <button onclick="postTask()" class="w-full py-3 gradient-bg text-white font-bold rounded-xl shadow-md active:scale-95 transition">Publikasikan Tugas</button>
+                </div>
+                <div id="task-list" class="space-y-4 pb-20">
+                    <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100">
+                        <span class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold uppercase">Matematika</span>
+                        <h3 class="font-bold text-lg mt-3">Latihan Bangun Ruang</h3>
+                        <p class="text-slate-500 text-sm mt-2 mb-4 italic text-slate-400">Belum ada tugas tambahan.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-chat-privat" class="tab-content hidden-section h-full flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/3 bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 flex flex-col">
+                    <h3 class="font-bold text-sm mb-4">Kontak Teman</h3>
+                    <div id="friend-list" class="space-y-2 flex-1 overflow-y-auto">
+                        <p class="text-center py-10 text-xs text-slate-300">Belum ada teman.</p>
+                    </div>
+                </div>
+                <div class="flex-1 glass rounded-[2.5rem] flex flex-col shadow-sm overflow-hidden border border-white bg-white/20">
+                    <div id="private-header" class="p-5 border-b bg-white/50 flex items-center gap-3">
+                        <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold" id="chat-active-icon">?</div>
+                        <span class="font-bold" id="chat-active-name">Pilih Teman</span>
+                    </div>
+                    <div id="private-messages" class="flex-1 p-6 overflow-y-auto space-y-4">
+                        <div class="h-full flex flex-col items-center justify-center text-slate-300 opacity-60">
+                            <i class="fas fa-paper-plane text-5xl mb-4"></i>
+                            <p class="text-sm italic">Klik nama teman untuk mengobrol</p>
+                        </div>
+                    </div>
+                    <div id="private-input-area" class="p-4 bg-white/80 border-t hidden-section">
+                        <div class="flex gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+                            <input type="text" id="input-private" placeholder="Ketik pesan privat..." class="flex-1 px-4 py-2 outline-none text-sm bg-transparent">
+                            <button onclick="sendPrivateMsg()" class="w-10 h-10 gradient-bg text-white rounded-xl flex items-center justify-center shadow-lg"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-add-friends" class="tab-content hidden-section h-full overflow-y-auto">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800">Cari Teman Sekelas</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-20" id="all-students"></div>
+            </section>
+
+            <section id="content-chatbot" class="tab-content hidden-section h-full flex flex-col max-w-2xl mx-auto">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 gradient-bg rounded-2xl shadow-xl mx-auto flex items-center justify-center text-white text-2xl mb-4"><i class="fas fa-robot"></i></div>
+                    <h2 class="text-xl font-bold">Asisten Belajar AI</h2>
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-widest mt-1">Siap Membantu 24/7</p>
+                </div>
+                <div class="flex-1 bg-white rounded-[2.5rem] shadow-sm flex flex-col overflow-hidden border border-slate-100">
+                    <div id="bot-messages" class="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50/30">
+                        <div class="flex gap-3">
+                            <div class="w-8 h-8 gradient-bg rounded-full flex items-center justify-center text-white text-[10px] font-bold">AI</div>
+                            <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-100">Halo! Ada materi yang sulit dipahami?</div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white border-t">
+                        <div class="flex gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+                            <input type="text" id="bot-input" placeholder="Tanya soal Matematika/IPA..." class="flex-1 px-4 py-2 outline-none text-sm bg-transparent">
+                            <button onclick="askBot()" class="px-6 py-2 gradient-bg text-white font-bold rounded-xl text-xs active:scale-90 transition">TANYA</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script type="module">
+    // 1. IMPORT FIREBASE SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } 
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // 2. KONFIGURASI FIREBASE (PASTIKAN ISI DENGAN DATA MILIKMU)
+    const firebaseConfig = {
+        apiKey: "AIzaSyCuiTYZHNU0odlvybQJcLNR8GJVV5y0AWA", 
+        authDomain: "kelaskita-ad8e3.firebaseapp.com",
+        projectId: "kelaskita-ad8e3",
+        storageBucket: "kelaskita-ad8e3.firebasestorage.app",
+        messagingSenderId: "439621024702",
+        appId: "1:439621024702:web:afac68c2d6938d29ed57ef"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Inisialisasi Variabel Global
+    window.currentUser = null;
+    window.friends = [];
+
+    // --- FUNGSI NAVIGASI (DIPERBAIKI AGAR TIDAK HILANG) ---
+    window.showTab = function(tabId) {
+        // Sembunyikan SEMUA section
+        const allSections = document.querySelectorAll('.tab-content');
+        allSections.forEach(section => {
+            section.classList.add('hidden-section');
+        });
+
+        // Tampilkan section yang dipilih
+        const targetSection = document.getElementById('content-' + tabId);
+        if (targetSection) {
+            targetSection.classList.remove('hidden-section');
+        }
+
+        // Reset semua warna tombol di sidebar
+        const allButtons = document.querySelectorAll('.sidebar-item');
+        allButtons.forEach(btn => {
+            btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+            btn.classList.add('text-slate-500', 'hover:bg-slate-50');
+        });
+
+        // Aktifkan tombol yang diklik
+        const activeBtn = document.getElementById('btn-' + tabId);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-50');
+        }
+    };
+
+    // --- FUNGSI LOGIN ---
+    window.handleLogin = function() {
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value;
+        if(!user || !pass) return alert("Harap isi Nama & Password!");
+
+        if(user === "walikelas6a" && pass === "kelas6Ahebat") {
+            window.currentUser = { name: "Ibu Guru (Admin)", role: "guru", initial: "W" };
+            document.getElementById('teacher-tools').classList.remove('hidden');
+            document.getElementById('admin-badge').classList.remove('hidden');
+        } else {
+            window.currentUser = { name: user, role: "siswa", initial: user.charAt(0).toUpperCase() };
+        }
+
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('main-app').classList.remove('hidden-section');
+        document.getElementById('user-display').innerText = window.currentUser.name;
+        document.getElementById('user-initial').innerText = window.currentUser.initial;
+        
+        window.renderStudents();
+        listenToMessages(); 
+    };
+
+    // --- CHAT GLOBAL FIREBASE ---
+    window.sendGlobalMsg = async function() {
+        const input = document.getElementById('input-global');
+        const msg = input.value.trim();
+        if(!msg) return;
+        try {
+            await addDoc(collection(db, "global_chats"), {
+                text: msg,
+                sender: window.currentUser.name,
+                timestamp: serverTimestamp()
+            });
+            input.value = "";
+        } catch (e) { alert("Gagal kirim!"); }
+    };
+
+    function listenToMessages() {
+        const q = query(collection(db, "global_chats"), orderBy("timestamp", "asc"));
+        onSnapshot(q, (snapshot) => {
+            const box = document.getElementById('global-messages');
+            box.innerHTML = ""; 
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const isMe = data.sender === window.currentUser.name;
+                box.insertAdjacentHTML('beforeend', `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} animate-fade">
+                        <div class="${isMe ? 'gradient-bg text-white' : 'bg-white text-slate-700'} p-4 rounded-2xl shadow-sm max-w-[80%] text-sm mb-2 border border-slate-100">
+                            <p class="text-[9px] font-bold mb-1 opacity-70">${data.sender}</p>
+                            ${data.text}
+                        </div>
+                    </div>`);
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+    }
+
+    // --- FITUR LAINNYA ---
+    window.renderStudents = function() {
+        const container = document.getElementById('all-students');
+        const students = ["Andi Pratama", "Siti Aminah", "Budi Santoso", "Rina Putri", "Dewi Lestari", "Eko Saputra"];
+        container.innerHTML = "";
+        students.forEach(s => {
+            if(s !== window.currentUser.name) {
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-50 flex items-center justify-between">
+                        <span class="font-bold text-sm text-slate-700">${s}</span>
+                        <button onclick="addFriend('${s}')" class="text-indigo-600 text-xs font-bold">+ Tambah</button>
+                    </div>`);
+            }
+        });
+    };
+
+    window.addFriend = function(name) {
+        if(!window.friends.includes(name)) {
+            window.friends.push(name);
+            updateFriendList();
+            alert(name + " ditambahkan!");
+            window.showTab('chat-privat');
+        }
+    };
+
+    function updateFriendList() {
+        const container = document.getElementById('friend-list');
+        container.innerHTML = "";
+        window.friends.forEach(f => {
+            container.insertAdjacentHTML('beforeend', `
+                <div onclick="openPrivateChat('${f}')" class="flex items-center gap-3 p-3 hover:bg-slate-50 rounded-2xl cursor-pointer">
+                    <div class="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center font-bold text-xs">${f.charAt(0)}</div>
+                    <span class="text-sm font-bold text-slate-600">${f}</span>
+                </div>`);
+        });
+    }
+
+    window.openPrivateChat = function(name) {
+        document.getElementById('chat-active-name').innerText = name;
+        document.getElementById('chat-active-icon').innerText = name.charAt(0);
+        document.getElementById('private-input-area').classList.remove('hidden-section');
+    };
+
+    window.sendPrivateMsg = function() {
+        const input = document.getElementById('input-private');
+        if(!input.value) return;
+        const box = document.getElementById('private-messages');
+        box.insertAdjacentHTML('beforeend', `<div class="flex flex-col items-end"><div class="gradient-bg text-white p-3 rounded-2xl text-sm mb-2">${input.value}</div></div>`);
+        input.value = "";
+        box.scrollTop = box.scrollHeight;
+    };
+
+    window.postTask = function() {
+        const desc = document.getElementById('task-desc').value;
+        if(!desc) return;
+        const list = document.getElementById('task-list');
+        list.insertAdjacentHTML('afterbegin', `<div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-emerald-100 mb-4"><p class="text-slate-600 text-sm">${desc}</p></div>`);
+        document.getElementById('task-desc').value = "";
+    };
+
+    window.askBot = function() {
+        const inp = document.getElementById('bot-input');
+        const box = document.getElementById('bot-messages');
+        if(!inp.value) return;
+        box.insertAdjacentHTML('beforeend', `<div class="flex justify-end"><div class="bg-indigo-600 text-white p-4 rounded-2xl text-sm mb-2">${inp.value}</div></div>`);
+        setTimeout(() => {
+            box.insertAdjacentHTML('beforeend', `<div class="flex gap-3"><div class="w-8 h-8 gradient-bg rounded-full text-white flex items-center justify-center text-[10px] font-bold">AI</div><div class="bg-white p-4 rounded-2xl text-sm border border-slate-100">Saya Guru AI, siap membantu!</div></div>`);
+            box.scrollTop = box.scrollHeight;
+        }, 700);
+        inp.value = "";
+    };
+</script>
+</body>
+</html>
